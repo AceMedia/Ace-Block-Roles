@@ -1,69 +1,67 @@
 # Ace Block Roles
 
-**Contributors:** Shane Rounce of AceMedia.ninja  
-**Tags:** block, user roles, editor blocks, WordPress, security, plugin development  
-**Requires at least:** 6.6  
-**Tested up to:** 6.7  
-**Stable tag:** 0.42  
-**License:** GPLv2 or later  
-**License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
+Restrict which editor blocks are available to each WordPress user role.
 
-Easily manage and restrict access to WordPress editor blocks based on user roles, offering a streamlined way to configure which blocks are available to different roles, enhancing site security and customization.
+By Shane Rounce / AceMedia.
 
-## Description
+## Features
 
-Block Roles is a WordPress plugin designed to give site administrators control over which editor blocks are available for different user roles. This helps simplify the user experience by only displaying necessary blocks, ensuring a streamlined content editing process for various users.
+- Role-based block management: choose which blocks each role can insert in the block editor.
+- Toggle all blocks on or off for a role within a category.
+- Settings saved by AJAX, with no full page reload.
+- JSON export and import, to back up settings or copy them to another site.
+- Existing content is untouched: only the blocks offered in the editor are restricted.
 
-### Key Features:
-- **Role-Based Block Management:** Easily configure which editor blocks are available for specific user roles.
-- **Dynamic Settings:** Full integration with WordPress settings, allowing for seamless updates and real-time changes.
-- **AJAX-Based Updates:** Quick, smooth updates to settings without needing a full page refresh.
-- **JSON Import/Export:** Share and back up your block settings configurations with ease.
-- **Toggle All:** Easily enable or disable blocks for specific roles with a single click.
+## Requirements
 
-Block Roles simplifies the process of managing block availability in the WordPress editor, ensuring a user-friendly and role-specific editing experience.
+- WordPress 6.6 or later
+- PHP 7.4 or later (as stated in `readme.txt`)
 
 ## Installation
 
-To get started with Block Roles:
+### From a release (recommended)
 
-1. Upload the plugin files to the `/wp-content/plugins/block-roles` directory, or install the plugin directly through the WordPress Plugins screen.
-2. Activate the plugin through the 'Plugins' menu in WordPress.
-3. Go to **Block Roles** in your WordPress Admin to configure block settings for different user roles.
+1. Download the zip from the [latest GitHub Release](https://github.com/AceMedia/Ace-Block-Roles/releases/latest).
+2. In WordPress go to **Plugins > Add New > Upload Plugin**, choose the zip and click **Install Now**.
+3. Click **Activate**.
 
-## Frequently Asked Questions
+### From source
 
-### How do I restrict blocks to specific roles?
+```bash
+git clone https://github.com/AceMedia/Ace-Block-Roles.git block-roles
+cd block-roles
+npm install
+npm run build
+npm run plugin-zip
+```
 
-Navigate to **Block Roles** in the admin menu, where you'll see a list of all blocks and available user roles. Use the checkboxes to specify which roles should have access to each block.
+Upload the generated zip, or copy the folder into `wp-content/plugins/` and activate it.
 
-### Can I export and import block settings?
+## Usage
 
-Yes, Block Roles provides an easy way to export your current settings as a JSON file, which can be imported on another WordPress site to replicate the configuration.
+1. Open **Block Roles** in the admin menu (administrators with the `manage_options` capability).
+2. Tick the blocks each role should be allowed to use, or use Toggle All.
+3. Save. The restriction is applied through the `allowed_block_types_all` filter.
+4. Use the Export and Import buttons to move a configuration between sites as JSON.
 
-### Will this affect existing content?
+## Configuration
 
-No, existing content will not be affected. Block Roles only restricts which blocks can be added in the editor. Existing blocks in posts or pages will remain unchanged.
+Settings are stored in the `block_roles_settings` option. There are no further configuration files.
 
-### Can I toggle all blocks for a specific role?
+## Development
 
-Yes, the **Toggle All** functionality allows you to quickly enable or disable all blocks for a specific role within each category.
+```bash
+npm install
+npm start       # watch
+npm run build
+npm run lint:js
+npm run lint:css
+npm run format
+npm run plugin-zip
+```
 
-## Screenshots
+## Licence
 
-1. **Settings page** - Easily configure which blocks are available for different roles.
-2. **Export/Import interface** - Share your configuration with JSON import/export.
+GPL-2.0-or-later. See [LICENSE](LICENSE) and <https://www.gnu.org/licenses/gpl-2.0.html>.
 
-## Changelog
-
-### 0.42
-**Release Date:** 2024-10-20
-- Initial public release with role-based block restriction features.
-- Dynamic settings page for managing blocks across various roles.
-- **New Feature:** Seamless JSON import/export for easy sharing and backups.
-- **Enhancement:** Added smooth AJAX-based updates to avoid page refreshes.
-- **Improvement:** Toggle all functionality for quick configuration changes.
-
-## Advanced Use
-
-Block Roles is designed for developers and administrators who need more granular control over the WordPress editor. By restricting certain blocks to specific roles, you can create a tailored and more efficient editing environment. Additionally, the import/export functionality allows you to quickly replicate settings across multiple sites, making it ideal for multisite networks and agencies managing numerous client sites.
+Author: Shane Rounce / AceMedia. Repository: <https://github.com/AceMedia/Ace-Block-Roles>
