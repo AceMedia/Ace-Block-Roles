@@ -1,6 +1,6 @@
 {
   "name": "block-roles",
-  "version": "0.420.0",
+  "version": "0.430.0",
   "main": "block-roles.js",
   "scripts": {
 		"build": "wp-scripts build",
@@ -8,7 +8,7 @@
 		"lint:css": "wp-scripts lint-style",
 		"lint:js": "wp-scripts lint-js",
 		"packages-update": "wp-scripts packages-update",
-		"plugin-zip": "wp-scripts plugin-zip",
+		"plugin-zip": "wp-scripts plugin-zip && rm -rf .zip-stage && mkdir -p .zip-stage/Ace-Block-Roles && unzip -q block-roles.zip -d .zip-stage/Ace-Block-Roles && rm block-roles.zip && (cd .zip-stage && zip -qrX ../Ace-Block-Roles.zip Ace-Block-Roles) && rm -rf .zip-stage",
 		"start": "wp-scripts start"
   },
   "keywords": [],

@@ -2,9 +2,9 @@
 Contributors: shanerounce
 Tags: blocks, roles, permissions, editor, gutenberg
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.42
+Stable tag: 0.43
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,12 @@ Easily manage and restrict access to WordPress editor blocks based on user roles
 Open an issue on the plugin's GitHub repository.
 
 == Changelog ==
+
+= 0.43 =
+* The release ZIP now unpacks into Ace-Block-Roles, the folder sites already use, so uploading it upgrades the plugin in place.
+* Security: only administrators (manage_options) can save or import block role settings. Before, the save and import requests checked the security token but not the user's role.
+* Settings are cleaned the same way wherever they are saved.
+* Plugin Check clean-up: direct file access guard, a script version, translator comments and escaped output. Tested up to WordPress 7.2.
 
 = 0.42 =
 * Initial public release.

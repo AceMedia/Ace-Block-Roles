@@ -2,12 +2,16 @@
 /**
  * Plugin Name: Block Roles
  * Description: A plugin to restrict block usage based on user roles.
- * Version: 0.42
+ * Version: 0.43
  * Author: Shane Rounce
  * Text Domain: acemedia-block-roles
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 // Add settings page in the admin menu
 function acemedia_block_roles_add_admin_menu() {
@@ -43,7 +47,7 @@ function block_roles_enqueue_admin_scripts($hook) {
         'block-roles-fetch',
         plugin_dir_url(__FILE__) . 'build/js/block-roles.min.js', // Path to your custom JavaScript file
         array('wp-blocks', 'wp-element', 'wp-components', 'wp-data', 'wp-dom-ready'), // Dependencies
-        false,
+        filemtime(plugin_dir_path(__FILE__) . 'build/js/block-roles.min.js'),
         true
     );
 
@@ -55,9 +59,25 @@ function block_roles_enqueue_admin_scripts($hook) {
 }
 add_action('admin_enqueue_scripts', 'block_roles_enqueue_admin_scripts');
 
+/**
+ * Settings are block name => role => 0 or 1. Keys become plain text and values whole numbers.
+ */
+function acemedia_block_roles_sanitize_settings($settings) {
+    $clean = array();
+    foreach ((array) $settings as $block => $roles) {
+        if (!is_array($roles)) {
+            continue;
+        }
+        foreach ($roles as $role => $allowed) {
+            $clean[sanitize_text_field((string) $block)][sanitize_key((string) $role)] = absint($allowed);
+        }
+    }
+    return $clean;
+}
+
 // Register plugin settings
 function acemedia_block_roles_register_settings() {
-    register_setting('block_roles', 'block_roles_settings');
+    register_setting('block_roles', 'block_roles_settings', array('sanitize_callback' => 'acemedia_block_roles_sanitize_settings'));
 }
 add_action('admin_init', 'acemedia_block_roles_register_settings');
 
@@ -154,13 +174,14 @@ if (isset($block_roles_settings[$block_name][$role_slug])) {
         <button type="button" class="toggle-all-btn" data-role="<?php echo esc_attr($role_slug); ?>" data-category="<?php echo esc_attr($category); ?>">
             <?php
             // Shorten "Administrator" to "Admin"
-            $roleName = ($role['name'] === 'Administrator') ? __('Admin', 'acemedia-block-roles') : esc_html($role['name']);
-            
+            $roleName = ($role['name'] === 'Administrator') ? __('Admin', 'acemedia-block-roles') : $role['name'];
+
             // Print the button text
             printf(
-                esc_html__('Toggle %s %s', 'acemedia-block-roles'),
-                $roleName,
-                ucfirst(esc_html($category))
+                /* translators: 1: user role name, 2: block category name. */
+                esc_html__('Toggle %1$s %2$s', 'acemedia-block-roles'),
+                esc_html($roleName),
+                esc_html(ucfirst($category))
             );
             ?>
         </button>
@@ -177,10 +198,10 @@ if (isset($block_roles_settings[$block_name][$role_slug])) {
 
 <?php
 // Get the current date
-$currentDate = date('Y-m-d'); // e.g., '2024-10-19'
+$currentDate = gmdate('Y-m-d'); // e.g., '2024-10-19'
 
 // Get the site URL
-$siteUrl = parse_url(get_site_url(), PHP_URL_HOST);
+$siteUrl = wp_parse_url(get_site_url(), PHP_URL_HOST);
 
 // Create the export filename
 $exportFileName = $siteUrl . '-block-roles-' . $currentDate;
@@ -255,14 +276,15 @@ add_filter('allowed_block_types_all', 'acemedia_block_roles_filter_allowed_block
 function acemedia_block_roles_save_settings() {
     // Check for nonce security
     check_ajax_referer('acemedia_block_roles_nonce', 'security');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(esc_html__('You do not have permission to change block roles.', 'acemedia-block-roles'), 403);
+    }
 
     // Get posted data
-    $block_roles_settings = isset($_POST['block_roles_settings']) ? $_POST['block_roles_settings'] : [];
+    $block_roles_settings = isset($_POST['block_roles_settings']) ? wp_unslash($_POST['block_roles_settings']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised below by acemedia_block_roles_sanitize_settings().
 
     // Sanitize settings
-    $sanitized_settings = array_map(function($roles) {
-        return array_map('absint', $roles);
-    }, $block_roles_settings);
+    $sanitized_settings = acemedia_block_roles_sanitize_settings($block_roles_settings);
 
     // Save settings
     update_option('block_roles_settings', $sanitized_settings);
@@ -279,9 +301,12 @@ add_action('wp_ajax_acemedia_block_roles_save_settings', 'acemedia_block_roles_s
 function acemedia_block_roles_import_settings() {
     // Check for nonce security
     check_ajax_referer('acemedia_block_roles_nonce', 'security');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(esc_html__('You do not have permission to change block roles.', 'acemedia-block-roles'), 403);
+    }
 
     // Get posted data
-    $block_roles_settings = isset($_POST['block_roles_settings']) ? $_POST['block_roles_settings'] : [];
+    $block_roles_settings = isset($_POST['block_roles_settings']) ? wp_unslash($_POST['block_roles_settings']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised below by acemedia_block_roles_sanitize_settings().
 
     // Validate the data is in the expected format
     if (!is_array($block_roles_settings)) {
@@ -289,9 +314,7 @@ function acemedia_block_roles_import_settings() {
     }
 
     // Sanitize settings
-    $sanitized_settings = array_map(function($roles) {
-        return array_map('absint', $roles);
-    }, $block_roles_settings);
+    $sanitized_settings = acemedia_block_roles_sanitize_settings($block_roles_settings);
 
     // Save settings
     update_option('block_roles_settings', $sanitized_settings);
