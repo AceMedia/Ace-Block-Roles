@@ -29,7 +29,7 @@ Open an issue on the plugin's GitHub repository.
 == Changelog ==
 
 = 0.43 =
-* The release ZIP now unpacks into Ace-Block-Roles, the folder sites already use, so uploading it upgrades the plugin in place.
+* The release ZIP unpacks into acemedia-block-roles, matching the text domain and the earlier release, so uploading it upgrades the plugin in place.
 * Security: only administrators (manage_options) can save or import block role settings. Before, the save and import requests checked the security token but not the user's role.
 * Settings are cleaned the same way wherever they are saved.
 * Plugin Check clean-up: direct file access guard, a script version, translator comments and escaped output. Tested up to WordPress 7.2.
